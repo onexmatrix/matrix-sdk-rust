@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package v1;
+
+service Registry {
+  rpc RegisterInstance(RegisterInstanceRequest) returns (RegisterInstanceResponse);
+  rpc DeregisterInstance(DeregisterInstanceRequest) returns (DeregisterInstanceResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc ListInstances(ListInstancesRequest) returns (ListInstancesResponse);
+}
+
+service Router {
+  rpc WatchRoutes(WatchRoutesRequest) returns (stream WatchRoutesResponse);
+  rpc PushRouteConfig(PushRouteConfigRequest) returns (PushRouteConfigResponse);
+}
+
+enum InstanceStatus { UNKNOWN = 0; UP = 1; DOWN = 2; }
+
+message Instance {
+  string id = 1;
+  string service_name = 2;
+  string endpoint = 3;
+  string protocol = 4;
+  int32 weight = 5;
+  InstanceStatus status = 6;
+}
+
+message RegisterInstanceRequest  { Instance instance = 1; }
+message RegisterInstanceResponse { bool success = 1; string message = 2; }
+message DeregisterInstanceRequest  { string instance_id = 1; }
+message DeregisterInstanceResponse { bool success = 1; string message = 2; }
+message HeartbeatRequest  { string instance_id = 1; }
+message HeartbeatResponse { bool success = 1; }
+message ListInstancesRequest  { string service_name = 1; }
+message ListInstancesResponse { repeated Instance instances = 1; }
+
+message RouteRule {
+  string id = 1; string path_prefix = 2; string backend_url = 3;
+  int32 weight = 4; bool enabled = 5;
+}
+message WatchRoutesRequest  { string gateway_id = 1; }
+message WatchRoutesResponse {
+  enum Action { ADD = 0; UPDATE = 1; DELETE = 2; SYNC = 3; }
+  Action action = 1; repeated RouteRule rules = 2;
+}
+message PushRouteConfigRequest  { RouteRule rule = 1; string action = 2; }
+message PushRouteConfigResponse { bool success = 1; string message = 2; }

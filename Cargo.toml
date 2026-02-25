@@ -1,0 +1,24 @@
+[package]
+name = "matrix-sdk-rust"
+version = "0.1.0"
+edition = "2021"
+description = "Rust SDK for Matrix Controller — service registration, heartbeat and deregistration"
+license = "MIT"
+repository = "https://github.com/onexmatrix/matrix-sdk-rust"
+
+[[example]]
+name = "basic"
+path = "examples/basic.rs"
+
+[dependencies]
+# gRPC + Protobuf
+tonic = { version = "0.11", features = ["transport"] }
+prost = "0.12"
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[build-dependencies]
+tonic-build = "0.11"
